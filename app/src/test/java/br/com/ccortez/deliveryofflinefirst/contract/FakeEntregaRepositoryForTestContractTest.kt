@@ -3,7 +3,7 @@ package br.com.ccortez.deliveryofflinefirst.contract
 import br.com.ccortez.deliveryofflinefirst.domain.model.Entrega
 import br.com.ccortez.deliveryofflinefirst.domain.model.EntregaComProdutos
 import br.com.ccortez.deliveryofflinefirst.domain.model.ItemPedido
-import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaRepository
+import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaComandos
 import br.com.ccortez.deliveryofflinefirst.fake.FakeEntregaRepositoryForTest
 
 /**
@@ -12,7 +12,7 @@ import br.com.ccortez.deliveryofflinefirst.fake.FakeEntregaRepositoryForTest
  */
 class FakeEntregaRepositoryForTestContractTest : EntregaRepositoryContractTest() {
 
-    override suspend fun repositorioCom(entregaId: String, itens: List<ItemPedido>): EntregaRepository =
+    override suspend fun repositorioCom(entregaId: String, itens: List<ItemPedido>): EntregaComandos =
         FakeEntregaRepositoryForTest(
             initialData = listOf(
                 EntregaComProdutos(
@@ -27,6 +27,6 @@ class FakeEntregaRepositoryForTestContractTest : EntregaRepositoryContractTest()
             )
         )
 
-    override suspend fun repositorioVazio(): EntregaRepository =
+    override suspend fun repositorioVazio(): EntregaComandos =
         FakeEntregaRepositoryForTest(initialData = emptyList())
 }

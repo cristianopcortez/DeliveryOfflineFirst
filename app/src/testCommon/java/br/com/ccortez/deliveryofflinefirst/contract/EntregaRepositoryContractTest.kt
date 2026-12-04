@@ -2,13 +2,13 @@ package br.com.ccortez.deliveryofflinefirst.contract
 
 import br.com.ccortez.deliveryofflinefirst.domain.model.ItemPedido
 import br.com.ccortez.deliveryofflinefirst.domain.model.ResultadoConclusao
-import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaRepository
+import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaComandos
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * LSP contract for [EntregaRepository.concluirEntrega]: every implementation — production
+ * LSP contract for [EntregaComandos.concluirEntrega]: every implementation — production
  * (`EntregaRepositoryImpl`, Room-backed) and every `Fake` in `test/` and `androidTest/` — MUST
  * honor the same invariant documented on the interface: a delivery is NEVER concluded while any
  * of its items is unchecked ([ItemPedido.conferido] == false).
@@ -25,10 +25,10 @@ import org.junit.Test
 abstract class EntregaRepositoryContractTest {
 
     /** Builds a fresh, isolated implementation seeded with exactly one delivery [entregaId] holding [itens]. */
-    protected abstract suspend fun repositorioCom(entregaId: String, itens: List<ItemPedido>): EntregaRepository
+    protected abstract suspend fun repositorioCom(entregaId: String, itens: List<ItemPedido>): EntregaComandos
 
     /** Builds a fresh, isolated implementation with no deliveries at all. */
-    protected abstract suspend fun repositorioVazio(): EntregaRepository
+    protected abstract suspend fun repositorioVazio(): EntregaComandos
 
     @Test
     fun concluirEntrega_recusaQuandoHaItemPendente() = runBlocking {

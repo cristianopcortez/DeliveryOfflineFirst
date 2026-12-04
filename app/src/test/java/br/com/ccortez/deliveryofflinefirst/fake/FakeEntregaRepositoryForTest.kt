@@ -4,13 +4,16 @@ import br.com.ccortez.deliveryofflinefirst.domain.model.Entrega
 import br.com.ccortez.deliveryofflinefirst.domain.model.EntregaComProdutos
 import br.com.ccortez.deliveryofflinefirst.domain.model.ItemPedido
 import br.com.ccortez.deliveryofflinefirst.domain.model.ResultadoConclusao
-import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaRepository
+import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaComandos
+import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaLeitura
+import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaSemeadura
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Unit-test fake for [EntregaRepository].
+ * Unit-test fake for the roles `EntregasViewModel` consumes. It does not implement the outbox,
+ * which only `SyncWorker` uses.
  *
  * Pre-loads the same seed data used by `EntregasViewModel.popularBancoSeVazio` so that
  * `_uiState.value.entregas` is already populated when `processarComandoNLP()` reads it.
@@ -22,7 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 class FakeEntregaRepositoryForTest(
     initialData: List<EntregaComProdutos> = SEED_DATA
-) : EntregaRepository {
+) : EntregaLeitura, EntregaComandos, EntregaSemeadura {
 
     private val _data = MutableStateFlow(initialData)
 
@@ -35,12 +38,8 @@ class FakeEntregaRepositoryForTest(
         conferidosRegistrados.add(itemId to conferido)
     }
 
-    override suspend fun inserirTodas(entregas: List<Entrega>) = Unit
-    override suspend fun inserirItens(entregaId: String, itens: List<ItemPedido>) = Unit
-    override suspend fun contarEntregas(): Int = _data.value.size
-
     /**
-     * LSP: honors the same invariant as [EntregaRepository.concluirEntrega] — NEVER concludes
+     * LSP: honors the same invariant as [EntregaComandos.concluirEntrega] — NEVER concludes
      * when any item is unchecked. Prior to this fix this fake unconditionally returned
      * [ResultadoConclusao.CONCLUIDA], diverging from the production implementation
      * (`EntregaRepositoryImpl`) and from the `androidTest` fake. See `EntregaRepositoryContractTest`.
@@ -52,14 +51,8 @@ class FakeEntregaRepositoryForTest(
         return ResultadoConclusao.CONCLUIDA
     }
 
-    override suspend fun listarPendentes(): List<EntregaComProdutos> = emptyList()
-    override suspend fun semearSeVazio(
-        entregas: List<Entrega>,
-        itens: Map<String, List<ItemPedido>>
-    ): Boolean = false
+    /** Data is pre-loaded through [initialData], so the seed is always a no-op. */
     override suspend fun semearDemonstracaoSeVazio(): Boolean = false
-    override suspend fun marcarSincronizadaPorUuid(uuid: String) = Unit
-    override suspend fun marcarTodasSincronizadas() = Unit
 
     companion object {
 

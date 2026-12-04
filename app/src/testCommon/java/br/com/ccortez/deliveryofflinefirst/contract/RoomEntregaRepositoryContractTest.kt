@@ -14,9 +14,8 @@ import org.junit.After
 
 /**
  * Runs [EntregaRepositoryContractTest] against the real, Room-backed [EntregaRepositoryImpl] —
- * the same production class bound in `AppModule`. Arrangement writes directly to the DAO
- * (bypassing `EntregaRepository.inserirTodas`/`inserirItens`) the same way `ConferirItemOutboxTest`
- * does, so this stays a test of [EntregaRepositoryImpl.concluirEntrega] specifically.
+ * the same production class bound in `AppModule`. Arrangement writes directly to the DAO the same
+ * way `ConferirItemOutboxTest` does, since the repository exposes no insert API.
  *
  * [ApplicationProvider.getApplicationContext] resolves to a Robolectric-provided context when
  * run under `RobolectricTestRunner` (unit test tree) or to the real instrumentation context when
