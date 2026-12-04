@@ -6,8 +6,8 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import br.com.ccortez.deliveryofflinefirst.BuildConfig
-import br.com.ccortez.deliveryofflinefirst.domain.repository.AnalyticsRepository
-import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaRepository
+import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaOutbox
+import br.com.ccortez.deliveryofflinefirst.domain.repository.SyncAnalytics
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.delay
@@ -17,8 +17,8 @@ import kotlin.random.Random
 class SyncWorker @AssistedInject constructor(
     @Assisted ctx: Context,
     @Assisted params: WorkerParameters,
-    private val repository: EntregaRepository,
-    private val analyticsRepository: AnalyticsRepository
+    private val outbox: EntregaOutbox,
+    private val syncAnalytics: SyncAnalytics
 ) : CoroutineWorker(ctx, params) {
 
     companion object {
@@ -27,7 +27,7 @@ class SyncWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         return try {
-            val pendentes = repository.listarPendentes()
+            val pendentes = outbox.listarPendentes()
 
             if (pendentes.isEmpty()) {
                 Log.d(TAG, "No pending deliveries — nothing to sync")
@@ -48,11 +48,11 @@ class SyncWorker @AssistedInject constructor(
                     Log.d(TAG, "POST /entregas idempotency-key=${entrega.uuid} items=${itens.size}")
                     // Mark synced only AFTER the simulated ACK — outbox contract:
                     // entry stays in queue until the server confirms receipt.
-                    repository.marcarSincronizadaPorUuid(entrega.uuid)
+                    outbox.marcarSincronizadaPorUuid(entrega.uuid)
                 }
 
                 Log.d(TAG, "Sync complete — ${pendentes.size} deliveries synced")
-                analyticsRepository.logSyncCompleted(quantity = pendentes.size)
+                syncAnalytics.logSyncCompleted(quantity = pendentes.size)
                 Result.success()
             }
         } catch (e: Exception) {

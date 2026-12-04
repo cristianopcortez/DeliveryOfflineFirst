@@ -5,7 +5,9 @@ import br.com.ccortez.deliveryofflinefirst.domain.model.EntregaComProdutos
 import br.com.ccortez.deliveryofflinefirst.domain.model.ResultadoConclusao
 import br.com.ccortez.deliveryofflinefirst.domain.nlp.NlpAction
 import br.com.ccortez.deliveryofflinefirst.domain.repository.AnalyticsRepository
-import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaRepository
+import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaComandos
+import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaLeitura
+import br.com.ccortez.deliveryofflinefirst.domain.repository.EntregaSemeadura
 import br.com.ccortez.deliveryofflinefirst.domain.repository.NlpRepository
 import br.com.ccortez.deliveryofflinefirst.domain.repository.RemoteConfigRepository
 import br.com.ccortez.deliveryofflinefirst.domain.sync.SyncEstado
@@ -38,7 +40,9 @@ import javax.inject.Inject
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class EntregasViewModel @Inject constructor(
-    private val repository: EntregaRepository,
+    private val leitura: EntregaLeitura,
+    private val comandos: EntregaComandos,
+    private val semeadura: EntregaSemeadura,
     private val nlpRepository: NlpRepository,
     private val remoteConfigRepository: RemoteConfigRepository,
     private val analyticsRepository: AnalyticsRepository,
@@ -68,7 +72,7 @@ class EntregasViewModel @Inject constructor(
         .debounce(300)
         .distinctUntilChanged()
         .flatMapLatest { query ->
-            repository.observarTodas().map { list ->
+            leitura.observarTodas().map { list ->
                 list.filter { ec ->
                     query.isBlank() ||
                     ec.entrega.cliente.contains(query, ignoreCase = true) ||
@@ -136,7 +140,7 @@ class EntregasViewModel @Inject constructor(
     private fun observarEntregas() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            repository.observarTodas()
+            leitura.observarTodas()
                 .catch { e ->
                     _uiState.update { it.copy(erro = e.message, isLoading = false) }
                 }
@@ -160,7 +164,7 @@ class EntregasViewModel @Inject constructor(
      * Returns true only when the delivery was actually concluded.
      */
     private suspend fun tentarConcluirEntrega(id: String): Boolean {
-        when (repository.concluirEntrega(id)) {
+        when (comandos.concluirEntrega(id)) {
             ResultadoConclusao.CONCLUIDA -> Unit
             ResultadoConclusao.ITENS_PENDENTES -> {
                 _eventos.emit(EntregasEvent.ShowSnackbar("Confira todos os itens antes de concluir a entrega."))
@@ -183,7 +187,7 @@ class EntregasViewModel @Inject constructor(
      */
     fun conferirItem(itemId: String, conferido: Boolean) {
         viewModelScope.launch {
-            repository.atualizarConferido(itemId, conferido)
+            comandos.atualizarConferido(itemId, conferido)
         }
     }
 
@@ -211,7 +215,7 @@ class EntregasViewModel @Inject constructor(
     override fun aplicarBusca(termo: String) = onSearchQueryChange(termo)
     override suspend fun concluir(id: String): Boolean = tentarConcluirEntrega(id)
     override suspend fun conferir(itemId: String, conferido: Boolean) {
-        repository.atualizarConferido(itemId, conferido)
+        comandos.atualizarConferido(itemId, conferido)
     }
     override suspend fun snackbar(mensagem: String) {
         _eventos.emit(EntregasEvent.ShowSnackbar(mensagem))
@@ -221,7 +225,7 @@ class EntregasViewModel @Inject constructor(
     }
 
     private fun popularBancoSeVazio() {
-        viewModelScope.launch { repository.semearDemonstracaoSeVazio() }
+        viewModelScope.launch { semeadura.semearDemonstracaoSeVazio() }
     }
 
     companion object {

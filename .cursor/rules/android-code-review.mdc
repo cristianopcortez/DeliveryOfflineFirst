@@ -8,7 +8,7 @@ alwaysApply: false
 
 Base package: `br.com.ccortez.deliveryofflinefirst`. Módulo único `:app`, camadas separadas por pacote:
 `domain/` (model, repository, nlp) · `data/` (local, repository, worker) · `presentation/` (screen, viewmodel) · `di/` · `navigation/` · `ui/theme/`.
-Branch base de comparação: **`master`** (não existe `main`). Use `git diff master...HEAD`.
+GitFlow: feature → **`develop`** → `master` (não existe `main`). Branch base de comparação de uma feature: **`develop`**. Use `git diff develop...HEAD`.
 
 ## Severidade
 - **BLOQUEADOR**: viola regra MUST/NEVER abaixo. PR não pode ser aprovado.
@@ -74,6 +74,21 @@ Um subtipo deve honrar o contrato do tipo base: nunca reforçar pré-condições
 
 Formato do achado: `arquivo:linha` — contrato da interface (`arquivo:linha` do KDoc) — pré/pós-condição violada — correção proposta (alinhar fake ou adicionar teste de contrato).
 
+## 1e. SOLID — I (segregação de interfaces)
+
+Nenhum cliente depende de método que não usa. Severidade padrão: **RISCO** (não bloqueia o merge). Código anterior ao diff só é citado se o PR o piora.
+
+Papéis distintos de um mesmo agregado — leitura reativa para a UI (`Flow`), mutação de caso de uso (concluir, conferir), drenagem do outbox (pendentes, marcar sincronizada) e seed inicial — NEVER ficam numa única interface quando têm clientes diferentes.
+
+- **Interface gorda** (`domain/**`): método novo em `*Repository` que só um tipo de cliente chama entra na interface de papel desse cliente (ex.: `EntregaOutbox`), não no agregado. Método de interface sem chamador fora da própria `*Impl` e dos fakes é RISCO: sai da interface (vira `private` na `*Impl` ou fica só no DAO).
+- **Worker / Handler / ViewModel**: injeta a interface de papel que consome. NEVER `SyncWorker` recebendo `EntregaRepository` inteiro para usar `listarPendentes`/`marcarSincronizadaPorUuid`, nem `AnalyticsRepository` inteiro para usar `logSyncCompleted`. `NlpActionHandler` NEVER recebe repositório; age só via `NlpCommandHost`.
+- **Fakes** (`test/`, `androidTest/`): override com `TODO()`, `throw UnsupportedOperationException()` ou corpo vazio (`= Unit`, `= false`, `emptyList()`) só para compilar indica que o cliente sob teste depende de interface maior que a necessária. O fake implementa a interface de papel do cliente.
+- **Hilt**: a `*Impl` continua única. As interfaces de papel são `@Binds` para o mesmo singleton num módulo separado de `AppModule` (`di/RepositoryRolesModule`), para que testes com `@UninstallModules(AppModule::class)` continuem fornecendo só o agregado.
+- **Compose**: componente filho NEVER recebe lambda que não invoca, nem o ViewModel inteiro. Só o composable de rota recebe o ViewModel (seção 2).
+- **Não é achado**: interface de 1 a 3 métodos coesos usados pelo mesmo cliente (`SyncScheduler`, `NlpRepository`, `RemoteConfigRepository`, `SettingsRepository`); `NlpCommandHost`, que é a capacidade que o ViewModel concede aos handlers, tem um único implementador e nenhum fake. NÃO segregar preventivamente interface com um único cliente.
+
+Formato do achado: `arquivo:linha` — cliente — métodos da interface que ele não usa — interface de papel proposta.
+
 ## 2. Jetpack Compose
 
 - **State hoisting**: composables de tela recebem `state` e lambdas de evento; NEVER chamam repositório/ViewModel em composables de componente. Só o composable de rota (`*Screen` top-level) obtém o ViewModel.
@@ -124,7 +139,7 @@ Formato do achado: `arquivo:linha` — contrato da interface (`arquivo:linha` do
 ## Formato obrigatório do relatório de review
 
 ```
-# Pull Request Review — <branch> vs master
+# Pull Request Review — <branch> vs develop
 **Resumo**: <1-3 linhas>
 ## 🚫 Bloqueadores  (arquivo:linha — regra — correção)
 ## ⚠️ Riscos
