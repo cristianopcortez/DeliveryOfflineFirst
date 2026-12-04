@@ -1,12 +1,27 @@
 package br.com.ccortez.deliveryofflinefirst.domain.repository
 
+/** Telemetry emitted by the outbox drain. */
+interface SyncAnalytics {
+    /**
+     * Logged by [SyncWorker][br.com.ccortez.deliveryofflinefirst.data.worker.SyncWorker] once the outbox has been drained successfully.
+     *
+     * @param quantity number of deliveries that were marked as synchronised in this run.
+     *
+     * Use this event to measure the health of the offline-first architecture:
+     * - Average [quantity] per sync → how many deliveries accumulate before network returns.
+     * - Event frequency → how often users are offline long enough to queue writes.
+     * - Zero-quantity runs are never logged (the Worker returns early before this call).
+     */
+    fun logSyncCompleted(quantity: Int)
+}
+
 /**
  * Contract for Firebase Analytics event tracking.
  *
  * Keeping analytics behind an interface lets ViewModels stay testable:
  * unit tests inject a no-op fake instead of the real FirebaseAnalytics instance.
  */
-interface AnalyticsRepository {
+interface AnalyticsRepository : SyncAnalytics {
 
     /**
      * Logged every time Remote Config is fetched and [nlpEnabled] is known.
@@ -44,16 +59,4 @@ interface AnalyticsRepository {
      * This allows audience-based filtering in GA4 / BigQuery without joining on events.
      */
     fun setNlpFeatureUserProperty(enabled: Boolean)
-
-    /**
-     * Logged by [SyncWorker][br.com.ccortez.deliveryofflinefirst.data.worker.SyncWorker] once the outbox has been drained successfully.
-     *
-     * @param quantity number of deliveries that were marked as synchronised in this run.
-     *
-     * Use this event to measure the health of the offline-first architecture:
-     * - Average [quantity] per sync → how many deliveries accumulate before network returns.
-     * - Event frequency → how often users are offline long enough to queue writes.
-     * - Zero-quantity runs are never logged (the Worker returns early before this call).
-     */
-    fun logSyncCompleted(quantity: Int)
 }

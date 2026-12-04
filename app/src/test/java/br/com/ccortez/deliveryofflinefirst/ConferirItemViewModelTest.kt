@@ -74,7 +74,9 @@ class ConferirItemViewModelTest {
         fakeNlp = FakeNlpRepositoryForTest()
 
         viewModel = EntregasViewModel(
-            repository          = fakeRepo,
+            leitura             = fakeRepo,
+            comandos            = fakeRepo,
+            semeadura           = fakeRepo,
             nlpRepository       = fakeNlp,
             remoteConfigRepository = FakeRemoteConfigRepositoryForTest(),
             analyticsRepository = FakeAnalyticsRepositoryForTest(),

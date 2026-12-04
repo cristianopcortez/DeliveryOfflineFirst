@@ -19,14 +19,6 @@ class EntregaRepositoryImpl(private val dao: EntregaDao) : EntregaRepository {
     override fun observarTodas(): Flow<List<EntregaComProdutos>> =
         dao.observarTodas().map { list -> list.map { it.toDomain() } }
 
-    override suspend fun inserirTodas(entregas: List<Entrega>) {
-        dao.inserirTodas(entregas.map { it.toEntity() })
-    }
-
-    override suspend fun inserirItens(entregaId: String, itens: List<ItemPedido>) {
-        dao.inserirItens(itens.map { it.toEntity(entregaId) })
-    }
-
     override suspend fun concluirEntrega(id: String): ResultadoConclusao {
         val atualizadas = dao.concluirEntregaSeConferida(id, timestamp = System.currentTimeMillis())
         return when {
@@ -39,7 +31,10 @@ class EntregaRepositoryImpl(private val dao: EntregaDao) : EntregaRepository {
     override suspend fun listarPendentes(): List<EntregaComProdutos> =
         dao.listarPendentes().map { it.toDomain() }
 
-    override suspend fun semearSeVazio(
+    override suspend fun semearDemonstracaoSeVazio(): Boolean =
+        semearSeVazio(EntregaSeed.entregas, EntregaSeed.itens)
+
+    private suspend fun semearSeVazio(
         entregas: List<Entrega>,
         itens: Map<String, List<ItemPedido>>
     ): Boolean = dao.semearSeVazio(
@@ -47,20 +42,11 @@ class EntregaRepositoryImpl(private val dao: EntregaDao) : EntregaRepository {
         itens = itens.flatMap { (entregaId, lista) -> lista.map { it.toEntity(entregaId) } }
     )
 
-    override suspend fun semearDemonstracaoSeVazio(): Boolean =
-        semearSeVazio(EntregaSeed.entregas, EntregaSeed.itens)
-
     override suspend fun marcarSincronizadaPorUuid(uuid: String) =
         dao.marcarSincronizadaPorUuid(uuid)
 
-    override suspend fun marcarTodasSincronizadas() =
-        dao.marcarTodasSincronizadas()
-
     override suspend fun atualizarConferido(itemId: String, conferido: Boolean) =
         dao.atualizarConferidoMarcandoPendente(itemId, conferido)
-
-    override suspend fun contarEntregas(): Int =
-        dao.contarEntregas()
 
     // ── Mappers ──────────────────────────────────────────────────────────────
 
