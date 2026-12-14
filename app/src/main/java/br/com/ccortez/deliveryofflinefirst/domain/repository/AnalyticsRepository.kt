@@ -3,14 +3,14 @@ package br.com.ccortez.deliveryofflinefirst.domain.repository
 /** Telemetry emitted by the outbox drain. */
 interface SyncAnalytics {
     /**
-     * Logged by [SyncWorker][br.com.ccortez.deliveryofflinefirst.data.worker.SyncWorker] once the outbox has been drained successfully.
+     * Logged once the outbox has been drained successfully.
      *
      * @param quantity number of deliveries that were marked as synchronised in this run.
      *
      * Use this event to measure the health of the offline-first architecture:
      * - Average [quantity] per sync → how many deliveries accumulate before network returns.
      * - Event frequency → how often users are offline long enough to queue writes.
-     * - Zero-quantity runs are never logged (the Worker returns early before this call).
+     * - Zero-quantity runs are never logged (the drain returns early before this call).
      */
     fun logSyncCompleted(quantity: Int)
 }

@@ -89,6 +89,17 @@ Papéis distintos de um mesmo agregado — leitura reativa para a UI (`Flow`), m
 
 Formato do achado: `arquivo:linha` — cliente — métodos da interface que ele não usa — interface de papel proposta.
 
+## 1f. SOLID — D (inversão de dependência)
+
+Módulos de alto nível dependem de abstrações que eles possuem; detalhes dependem dessas abstrações. Severidade padrão: **RISCO** (não bloqueia o merge). **BLOQUEADOR** quando `domain/**` importa `data/**` ou tipo de framework (`android.*`, `androidx.*`, Firebase, Room, WorkManager, DataStore, Hilt): esse import impede o domínio de virar módulo `kotlin("jvm")`. Código anterior ao diff só é citado se o PR o piora.
+
+- **Abstração de domínio** (`domain/repository`, `domain/sync`, `domain/model`): NEVER importa tipo de `data/**`. O modelo de política mora em `domain/model`. Serializer, DAO, Entity e SDK ficam em `data/` e dependem do domínio.
+- **Contrato público** (assinatura e KDoc): descreve a política. NEVER citar classe concreta de `data/**` (`*Impl`, worker, SDK) como parte do contrato.
+- **Constante de política** (chave de flag, nome de evento usado pelo contrato): mora no tipo de domínio. A `*Impl` e o composition root leem essa constante. O SDK fica só na `*Impl`.
+- **Não é achado**: `di/AppModule` (composition root) instancia `*Impl` e conhece o SDK para ligar o grafo. Porta nova com um único cliente — cliente HTTP do outbox, `GenerativeModel` — não é exigida; a interface de repositório já é a abstração. `@Serializable` num modelo de domínio que o serializer de `data/` persiste (como `NlpCommand` e `SettingsConfig`) mantém o sentido data → domain.
+
+Formato do achado: `arquivo:linha` — abstração — detalhe do qual ela depende — tipo de domínio que passa a ser o dono.
+
 ## 2. Jetpack Compose
 
 - **State hoisting**: composables de tela recebem `state` e lambdas de evento; NEVER chamam repositório/ViewModel em composables de componente. Só o composable de rota (`*Screen` top-level) obtém o ViewModel.

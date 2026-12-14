@@ -1,6 +1,7 @@
 package br.com.ccortez.deliveryofflinefirst.data.local.datastore
 
 import androidx.datastore.core.Serializer
+import br.com.ccortez.deliveryofflinefirst.domain.model.SettingsConfig
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 import java.io.InputStream

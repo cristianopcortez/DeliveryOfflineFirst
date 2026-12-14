@@ -1,7 +1,7 @@
 package br.com.ccortez.deliveryofflinefirst.data.repository
 
 import androidx.datastore.core.DataStore
-import br.com.ccortez.deliveryofflinefirst.data.local.datastore.SettingsConfig
+import br.com.ccortez.deliveryofflinefirst.domain.model.SettingsConfig
 import br.com.ccortez.deliveryofflinefirst.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch

@@ -1,6 +1,6 @@
 package br.com.ccortez.deliveryofflinefirst.domain.repository
 
-import br.com.ccortez.deliveryofflinefirst.data.local.datastore.SettingsConfig
+import br.com.ccortez.deliveryofflinefirst.domain.model.SettingsConfig
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
