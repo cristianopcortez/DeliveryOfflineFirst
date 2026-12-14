@@ -14,7 +14,7 @@ import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import br.com.ccortez.deliveryofflinefirst.data.local.AppDatabase
 import br.com.ccortez.deliveryofflinefirst.data.local.EntregaDao
-import br.com.ccortez.deliveryofflinefirst.data.local.datastore.SettingsConfig
+import br.com.ccortez.deliveryofflinefirst.domain.model.SettingsConfig
 import br.com.ccortez.deliveryofflinefirst.data.local.datastore.settingsDataStore
 import br.com.ccortez.deliveryofflinefirst.data.repository.EntregaRepositoryImpl
 import br.com.ccortez.deliveryofflinefirst.data.repository.SettingsRepositoryImpl

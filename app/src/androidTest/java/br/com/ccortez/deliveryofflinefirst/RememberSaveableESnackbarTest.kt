@@ -10,7 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.datastore.core.DataStore
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import br.com.ccortez.deliveryofflinefirst.data.local.datastore.SettingsConfig
+import br.com.ccortez.deliveryofflinefirst.domain.model.SettingsConfig
 import br.com.ccortez.deliveryofflinefirst.data.local.datastore.settingsDataStore
 import br.com.ccortez.deliveryofflinefirst.data.repository.SettingsRepositoryImpl
 import br.com.ccortez.deliveryofflinefirst.di.AppModule

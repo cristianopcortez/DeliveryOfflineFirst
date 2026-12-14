@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import br.com.ccortez.deliveryofflinefirst.data.local.AppDatabase
 import br.com.ccortez.deliveryofflinefirst.data.local.EntregaDao
-import br.com.ccortez.deliveryofflinefirst.data.local.datastore.SettingsConfig
+import br.com.ccortez.deliveryofflinefirst.domain.model.SettingsConfig
 import br.com.ccortez.deliveryofflinefirst.data.local.datastore.settingsDataStore
 import br.com.ccortez.deliveryofflinefirst.data.repository.AnalyticsRepositoryImpl
 import br.com.ccortez.deliveryofflinefirst.data.repository.EntregaRepositoryImpl
@@ -92,7 +92,7 @@ object AppModule {
                     minimumFetchIntervalInSeconds = if (BuildConfig.DEBUG) 0L else 3600L
                 }
             )
-            setDefaultsAsync(mapOf(RemoteConfigRepositoryImpl.KEY_NLP_ENABLED to true))
+            setDefaultsAsync(mapOf(RemoteConfigRepository.KEY_NLP_ENABLED to true))
         }
 
     @Provides
